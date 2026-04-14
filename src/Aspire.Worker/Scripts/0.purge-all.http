@@ -1,0 +1,4 @@
+### 1 Purge authenticationApi
+DELETE http://localhost:5051/api/simulations/purge
+### 2 Purge weatherApi
+DELETE http://localhost:5052/api/simulations/purge

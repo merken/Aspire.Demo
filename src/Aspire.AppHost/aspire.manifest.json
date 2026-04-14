@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json.schemastore.org/aspire-8.0.json",
+  "resources": {
+    "sqlPassword": {
+      "type": "parameter.v0",
+      "value": "{sqlPassword.inputs.value}",
+      "inputs": {
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "sql": {
+      "type": "container.v0",
+      "connectionString": "Server={sql.bindings.tcp.host},{sql.bindings.tcp.port};User ID=sa;Password={sqlPassword.value};TrustServerCertificate=true",
+      "image": "mcr.microsoft.com/mssql/server:2025-latest",
+      "env": {
+        "ACCEPT_EULA": "Y",
+        "MSSQL_SA_PASSWORD": "{sqlPassword.value}"
+      },
+      "bindings": {
+        "tcp": {
+          "scheme": "tcp",
+          "protocol": "tcp",
+          "transport": "tcp",
+          "port": 58143,
+          "targetPort": 1433
+        }
+      }
+    },
+    "AppDbContext": {
+      "type": "value.v0",
+      "connectionString": "{sql.connectionString};Initial Catalog=AppDbContext"
+    },
+    "AppInsights": {
+      "type": "parameter.v0",
+      "connectionString": "{AppInsights.value}",
+      "value": "{AppInsights.inputs.value}",
+      "inputs": {
+        "value": {
+          "type": "string",
+          "secret": true
+        }
+      }
+    },
+    "messaging": {
+      "type": "azure.bicep.v0",
+      "connectionString": "{messaging.outputs.serviceBusEndpoint}",
+      "path": "messaging.module.bicep"
+    },
+    "storage": {
+      "type": "azure.bicep.v0",
+      "path": "storage.module.bicep"
+    },
+    "blobs": {
+      "type": "value.v0",
+      "connectionString": "{storage.outputs.blobEndpoint}"
+    },
+    "storage-blobs": {
+      "type": "value.v0",
+      "connectionString": "{storage.outputs.blobEndpoint}"
+    },
+    "weather-cache": {
+      "type": "value.v0",
+      "connectionString": "Endpoint={storage.outputs.blobEndpoint};ContainerName=weather-cache"
+    },
+    "authapi": {
+      "type": "container.v0",
+      "image": "merken/sim:amd64",
+      "env": {
+        "APPLICATIONINSIGHTS_CONNECTION_STRING": "{AppInsights.connectionString}",
+        "ASPNETCORE_URLS": "http://\u002B:8080"
+      },
+      "bindings": {
+        "api": {
+          "scheme": "http",
+          "protocol": "tcp",
+          "transport": "http",
+          "port": 5051,
+          "targetPort": 8080
+        }
+      }
+    },
+    "weatherapi": {
+      "type": "container.v0",
+      "image": "merken/sim:amd64",
+      "env": {
+        "APPLICATIONINSIGHTS_CONNECTION_STRING": "{AppInsights.connectionString}",
+        "ASPNETCORE_URLS": "http://\u002B:8080"
+      },
+      "bindings": {
+        "api": {
+          "scheme": "http",
+          "protocol": "tcp",
+          "transport": "http",
+          "port": 5052,
+          "targetPort": 8080
+        }
+      }
+    },
+    "worker": {
+      "type": "project.v0",
+      "path": "../Aspire.Worker/Aspire.Worker.csproj",
+      "env": {
+        "OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EXCEPTION_LOG_ATTRIBUTES": "true",
+        "OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EVENT_LOG_ATTRIBUTES": "true",
+        "OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY": "in_memory",
+        "ConnectionStrings__AppDbContext": "{AppDbContext.connectionString}",
+        "APPDBCONTEXT_HOST": "{sql.bindings.tcp.host}",
+        "APPDBCONTEXT_PORT": "{sql.bindings.tcp.port}",
+        "APPDBCONTEXT_USERNAME": "sa",
+        "APPDBCONTEXT_PASSWORD": "{sqlPassword.value}",
+        "APPDBCONTEXT_URI": "mssql://sa:{sqlPassword.value}@{sql.bindings.tcp.host}:{sql.bindings.tcp.port}/AppDbContext",
+        "APPDBCONTEXT_JDBCCONNECTIONSTRING": "jdbc:sqlserver://{sql.bindings.tcp.host}:{sql.bindings.tcp.port};trustServerCertificate=true;databaseName=AppDbContext",
+        "APPDBCONTEXT_DATABASENAME": "AppDbContext",
+        "SqlServer:ConnectionString": "{AppDbContext.connectionString}"
+      }
+    },
+    "Api": {
+      "type": "project.v0",
+      "path": "../Api/Api.csproj",
+      "env": {
+        "OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EXCEPTION_LOG_ATTRIBUTES": "true",
+        "OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EVENT_LOG_ATTRIBUTES": "true",
+        "OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY": "in_memory",
+        "ASPNETCORE_FORWARDEDHEADERS_ENABLED": "true",
+        "HTTP_PORTS": "{Api.bindings.http.targetPort};{Api.bindings.api.targetPort}",
+        "APPLICATIONINSIGHTS_CONNECTION_STRING": "{AppInsights.connectionString}",
+        "ConnectionStrings__messaging": "{messaging.connectionString}",
+        "MESSAGING_HOST": "{messaging.outputs.serviceBusHostName}",
+        "MESSAGING_URI": "{messaging.outputs.serviceBusEndpoint}",
+        "SqlServer:ConnectionString": "{AppDbContext.connectionString}",
+        "AzureServiceBus:ConnectionString": "{messaging.connectionString}",
+        "ServiceBusConnection": "{messaging.connectionString}",
+        "AzureStorage:ConnectionString": "{blobs.connectionString}",
+        "Authentication:BaseUrl": "{authapi.bindings.api.url}/",
+        "WeatherApi:BaseUrl": "{weatherapi.bindings.api.url}/",
+        "ApplicationInsights:ConnectionString": "{AppInsights.connectionString}",
+        "OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:19233"
+      },
+      "bindings": {
+        "http": {
+          "scheme": "http",
+          "protocol": "tcp",
+          "transport": "http"
+        },
+        "https": {
+          "scheme": "https",
+          "protocol": "tcp",
+          "transport": "http"
+        },
+        "api": {
+          "scheme": "http",
+          "protocol": "tcp",
+          "transport": "http",
+          "port": 5050,
+          "targetPort": 8000
+        }
+      }
+    },
+    "Functions": {
+      "type": "project.v0",
+      "path": "../Functions/Functions.csproj",
+      "env": {
+        "OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EXCEPTION_LOG_ATTRIBUTES": "true",
+        "OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EVENT_LOG_ATTRIBUTES": "true",
+        "OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY": "in_memory",
+        "ASPNETCORE_FORWARDEDHEADERS_ENABLED": "true",
+        "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+        "AzureFunctionsJobHost__telemetryMode": "OpenTelemetry",
+        "ASPNETCORE_URLS": "http://\u002B:{Functions.bindings.http.targetPort}",
+        "AzureWebJobsStorage__blobServiceUri": "{storage.outputs.blobEndpoint}",
+        "AzureWebJobsStorage__queueServiceUri": "{storage.outputs.queueEndpoint}",
+        "AzureWebJobsStorage__tableServiceUri": "{storage.outputs.tableEndpoint}",
+        "Aspire__Azure__Storage__Blobs__AzureWebJobsStorage__ServiceUri": "{storage.outputs.blobEndpoint}",
+        "Aspire__Azure__Storage__Queues__AzureWebJobsStorage__ServiceUri": "{storage.outputs.queueEndpoint}",
+        "Aspire__Azure__Data__Tables__AzureWebJobsStorage__ServiceUri": "{storage.outputs.tableEndpoint}",
+        "APPLICATIONINSIGHTS_CONNECTION_STRING": "{AppInsights.connectionString}",
+        "messaging__fullyQualifiedNamespace": "{messaging.outputs.serviceBusEndpoint}",
+        "Aspire__Azure__Messaging__ServiceBus__messaging__FullyQualifiedNamespace": "{messaging.outputs.serviceBusEndpoint}",
+        "ServiceBusConnection": "{messaging.connectionString}",
+        "SqlServer:ConnectionString": "{AppDbContext.connectionString}",
+        "ApplicationInsights:ConnectionString": "{AppInsights.connectionString}",
+        "OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:19233",
+        "ASPIRE": "TRUE"
+      },
+      "bindings": {
+        "http": {
+          "scheme": "http",
+          "protocol": "tcp",
+          "transport": "http",
+          "targetPort": 8080,
+          "external": true
+        },
+        "https": {
+          "scheme": "https",
+          "protocol": "tcp",
+          "transport": "http",
+          "targetPort": 8080,
+          "external": true
+        }
+      }
+    },
+    "messaging-roles": {
+      "type": "azure.bicep.v0",
+      "path": "messaging-roles.module.bicep",
+      "params": {
+        "messaging_outputs_name": "{messaging.outputs.name}",
+        "principalType": "",
+        "principalId": ""
+      }
+    },
+    "storage-roles": {
+      "type": "azure.bicep.v0",
+      "path": "storage-roles.module.bicep",
+      "params": {
+        "storage_outputs_name": "{storage.outputs.name}",
+        "principalType": "",
+        "principalId": ""
+      }
+    },
+    "sqlPassword-uri-encoded": {
+      "type": "annotated.string",
+      "value": "{sqlPassword.value}",
+      "filter": "uri"
+    }
+  }
+}

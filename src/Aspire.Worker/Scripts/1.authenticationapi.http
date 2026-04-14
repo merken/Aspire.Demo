@@ -1,0 +1,41 @@
+@Simulator_HostAddress = http://localhost:5051
+
+### health response
+POST {{Simulator_HostAddress}}/api/simulations
+Content-Type: application/json
+
+{
+  "route" : "health",
+  "method" : "GET",
+  "bodyRegex": "",
+  "persistence" : "Always",
+  "responseStatusCode" : 200,
+  "responseBody": "Ok",
+  "responseContentType" : "text/plain"
+}
+
+### maarten.merken@brain2.com login
+POST {{Simulator_HostAddress}}/api/simulations
+Content-Type: application/json
+
+{
+  "route" : "/auth",
+  "method" : "POST",
+  "bodyRegex": "maarten.merken@brain2.com",
+  "persistence" : "Always",
+  "responseStatusCode" : 200,
+  "responseContentType" : "text/json",
+  "responseBody": "{ \"accessToken\": \"LOGIN-OK-maarten.merken\" }"
+}
+
+### john.doe@brain2.com login
+POST {{Simulator_HostAddress}}/api/simulations
+Content-Type: application/json
+
+{
+  "route" : "/auth",
+  "method" : "POST",
+  "bodyRegex": "john.doe@brain2.com",
+  "persistence" : "Always",
+  "responseStatusCode" : 404
+}

@@ -1,0 +1,41 @@
+@Simulator_HostAddress = http://localhost:5052
+
+### health response
+POST {{Simulator_HostAddress}}/api/simulations
+Content-Type: application/json
+
+{
+  "route" : "health",
+  "method" : "GET",
+  "bodyRegex": "",
+  "persistence" : "Always",
+  "responseStatusCode" : 200,
+  "responseBody": "Ok",
+  "responseContentType" : "text/plain"
+}
+
+### Barcelona weather response
+POST {{Simulator_HostAddress}}/api/simulations
+Content-Type: application/json
+
+{
+  "route" : "/weather?location=barcelona",
+  "method" : "GET",
+  "persistence" : "Always",
+  "responseStatusCode" : 200,
+  "responseContentType" : "application/json",
+  "responseBody": "[{\"shortDescription\":\"Tuesday April 14 2026: Sunny\",\"temperatureInCelsius\":25.5},{\"shortDescription\":\"Wednesday April 15 2026: Partly Cloudy\",\"temperatureInCelsius\":22.3},{\"shortDescription\":\"Thursday April 16 2026: Rainy\",\"temperatureInCelsius\":18.7},{\"shortDescription\":\"Friday April 17 2026: Thunderstorms\",\"temperatureInCelsius\":20.1},{\"shortDescription\":\"Saturday April 18 2026: Cloudy\",\"temperatureInCelsius\":19.4}]"
+}
+
+### Brussels weather response
+POST {{Simulator_HostAddress}}/api/simulations
+Content-Type: application/json
+
+{
+  "route" : "/weather?location=brussels",
+  "method" : "GET",
+  "persistence" : "Always",
+  "responseStatusCode" : 200,
+  "responseContentType" : "application/json",
+  "responseBody": "[{\"shortDescription\":\"Tuesday April 14 2026: Cloudy\",\"temperatureInCelsius\":12},{\"shortDescription\":\"Wednesday April 15 2026: Partly Cloudy\",\"temperatureInCelsius\":15},{\"shortDescription\":\"Thursday April 16 2026: Mostly Sunny\",\"temperatureInCelsius\":18.7},{\"shortDescription\":\"Friday April 17 2026: Thunderstorms\",\"temperatureInCelsius\":13.1},{\"shortDescription\":\"Saturday April 18 2026: Cloudy\",\"temperatureInCelsius\":14.4}]"
+}

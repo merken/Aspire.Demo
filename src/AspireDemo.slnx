@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/Aspire/">
+    <Project Path="Aspire.AppHost/Aspire.AppHost.csproj" />
+    <Project Path="Aspire.ServiceDefaults/ServiceDefaults.csproj" />
+    <Project Path="Aspire.Tests/Aspire.Tests.csproj" />
+    <Project Path="Aspire.Worker/Aspire.Worker.csproj" />
+  </Folder>
+  <Project Path="Api/Api.csproj" />
+  <Project Path="Domain/Domain.csproj" />
+  <Project Path="Functions/Functions.csproj" />
+  <Project Path="Infrastructure.Authentication/Infrastructure.Authentication.csproj" />
+  <Project Path="Infrastructure.AzureServiceBus/Infrastructure.AzureServiceBus.csproj" />
+  <Project Path="Infrastructure.AzureStorage\Infrastructure.AzureStorage.csproj" />
+  <Project Path="Infrastructure.Resiliency/Infrastructure.Resiliency.csproj" />
+  <Project Path="Infrastructure.SqlServer/Infrastructure.SqlServer.csproj" />
+  <Project Path="Infrastructure.WeatherApi/Infrastructure.WeatherApi.csproj" />
+  <Project Path="Infrastructure/Infrastructure.csproj" />
+</Solution>
